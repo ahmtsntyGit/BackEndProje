@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      String   @default("user")
+
+  isApproved Boolean @default(false)
+  joinedAt  DateTime @default(now())
+
+
+  rooms     Room[]   @relation("RoomOwner")
+  bookings  Booking[]
+}
+
+model Room {
+  id        Int      @id @default(autoincrement())
+  title     String
+  price     Int
+  image     String
+  desc      String
+  ownerId   Int
+  createdAt DateTime @default(now())
+
+  owner     User     @relation("RoomOwner", fields: [ownerId], references: [id])
+  bookings  Booking[]
+}
+
+model Booking {
+  id         Int      @id @default(autoincrement())
+  userId     Int
+  roomId     Int
+  checkIn    DateTime
+  checkOut   DateTime
+  guests     Int      @default(1)
+  totalPrice Int
+  createdAt  DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id])
+  room Room @relation(fields: [roomId], references: [id])
+
+  @@index([userId])
+  @@index([roomId])
+}
